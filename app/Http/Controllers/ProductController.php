@@ -81,7 +81,7 @@ class ProductController extends Controller
      */
     public function update(StoreProductRequest $request, string $id)
     {
-         $data_product = $request->except(['inventories', 'images', '_token', '_method']);
+         $data_product = $request->except(['inventories', 'images', '_token']);
 
         if ($request->hasFile('images')) {
             $path = [];
