@@ -24,9 +24,8 @@ class ProductController extends Controller
     {
         do{
             $product_code = rand(10000,99999);
-        }while(
-            Product::where('product_code',$product_code)->exists()
-        );
+        }while(Product::where('product_code',$product_code)->exists());
+
         return view('products.create',compact('product_code'));
     }
 
