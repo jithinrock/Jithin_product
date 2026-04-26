@@ -51,10 +51,11 @@
                     <label class="form-label">Product Images [Maximum 5]</label>
                     <input type="file" name="images[]" class="form-control" accept="image/png, image/jpg, image/jpeg"  id="imageInput" multiple>
 
+                    <div id="previewArea" class="mt-3 d-flex gap-2 flex-wrap">
                     @if ($product->images && count($product->images) > 0)
-                        <div class="mt-3 text-center" style="width: 200px;">
+                        <div class="text-center" style="width: 200px;">
                             
-                            <img src="{{ asset('storage/' . $product->images[0]) }}" width="200" height="100" id="images-{{ $product->id }}" class="img-thumbnail" style="object-fit: cover;" id="previewArea">
+                            <img src="{{ asset('storage/' . $product->images[0]) }}" width="200" height="100" id="images-{{ $product->id }}" class="img-thumbnail" style="object-fit: cover;">
                             @if(count($product->images) > 1)
                             <div class="d-flex justify-content-between mt-2">
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="prevImage({{ $product->id }})">Prev</button>
@@ -64,6 +65,7 @@
                             <input type="hidden" id="image-{{ $product->id }}" value='@json($product->images)'> 
                         </div>
                     @endif
+                    </div>
                     @error('images')
                         <span class="text text-danger">{{ $message }}</span>
                     @enderror
@@ -159,51 +161,49 @@
                     </thead>
                     <tbody>
                         @php 
-                            $inventories = old('inventories', [[]]); 
-                            $product_inventories = $product->inventories->toArray();
+                            $final_inventories = $product->inventories->toArray() ?? old('inventories', [[]]);
                         @endphp
-                        @foreach ($product_inventories as $inv => $product_inventory)
-                        @foreach ($inventories as $index => $inventory)
+                        @foreach ($final_inventories as $inv => $inventory)
                         <tr>
                             <td>
-                                <select name="inventories[{{ $index }}][size]" class="form-control">
-                                    <option value="S" @if (($product_inventories[$inv]['size'] ?? old('inventories.'.$index.'.size')) == "S") selected @endif>S</option>
-                                    <option value="M" @if (($product_inventories[$inv]['size'] ?? old('inventories.'.$index.'.size')) == "M") selected @endif>M</option>
-                                    <option value="L" @if (($product_inventories[$inv]['size'] ?? old('inventories.'.$index.'.size')) == "L") selected @endif>L</option>
-                                    <option value="XL" @if (($product_inventories[$inv]['size'] ?? old('inventories.'.$index.'.size')) == "XL") selected @endif>XL</option>
-                                    <option value="XXL" @if (($product_inventories[$inv]['size'] ?? old('inventories.'.$index.'.size')) == "XXL") selected @endif>XXL</option>
+                                <select name="inventories[{{ $inv }}][size]" class="form-control">
+                                    <option value="S" @if (($final_inventories[$inv]['size'] ?? old('inventories.'.$inv.'.size')) == "S") selected @endif>S</option>
+                                    <option value="M" @if (($final_inventories[$inv]['size'] ?? old('inventories.'.$inv.'.size')) == "M") selected @endif>M</option>
+                                    <option value="L" @if (($final_inventories[$inv]['size'] ?? old('inventories.'.$inv.'.size')) == "L") selected @endif>L</option>
+                                    <option value="XL" @if (($final_inventories[$inv]['size'] ?? old('inventories.'.$inv.'.size')) == "XL") selected @endif>XL</option>
+                                    <option value="XXL" @if (($final_inventories[$inv]['size'] ?? old('inventories.'.$inv.'.size')) == "XXL") selected @endif>XXL</option>
                                 </select>
-                                @error("inventories.$index.size")
+                                @error("inventories.$inv.size")
                                     <span class="text text-danger">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
-                                <input type="number" step="0.01" name="inventories[{{ $index }}][length]" class="form-control" value="{{ $product_inventories[$inv]['length'] ?? old('inventories.'.$index.'.length') }}">
-                                @error("inventories.$index.length")
+                                <input type="number" step="0.01" name="inventories[{{ $inv }}][length]" class="form-control" value="{{ $final_inventories[$inv]['length'] ?? old('inventories.'.$inv.'.length') }}">
+                                @error("inventories.$inv.length")
                                         <span class="text text-danger">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
-                                <input type="number" step="0.01" name="inventories[{{ $index }}][quantity]" class="form-control" value="{{ $product_inventories[$inv]['quantity'] ?? old('inventories.'.$index.'.quantity') }}">
-                                @error("inventories.$index.quantity")
+                                <input type="number" step="0.01" name="inventories[{{ $inv }}][quantity]" class="form-control" value="{{ $final_inventories[$inv]['quantity'] ?? old('inventories.'.$inv.'.quantity') }}">
+                                @error("inventories.$inv.quantity")
                                         <span class="text text-danger">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
-                                <select name="inventories[{{ $index }}][warehouse_location]" class="form-select">
-                                    <option value="Chennai" @if (($product_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$index.'.warehouse_location')) == 'Chennai') selected @endif>Chennai</option>
-                                    <option value="Mumbai" @if (($product_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$index.'.warehouse_location')) == 'Mumbai') selected @endif>Mumbai</option>
-                                    <option value="New York" @if (($product_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$index.'.warehouse_location')) == 'New York') selected @endif>New York</option>
-                                    <option value="Los Angeles" @if (($product_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$index.'.warehouse_location')) == 'Los Angeles') selected @endif>Los Angeles</option>
-                                    <option value="London" @if (($product_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$index.'.warehouse_location')) == 'London') selected @endif>London</option>
+                                <select name="inventories[{{ $inv }}][warehouse_location]" class="form-select">
+                                    <option value="Chennai" @if (($final_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$inv.'.warehouse_location')) == 'Chennai') selected @endif>Chennai</option>
+                                    <option value="Mumbai" @if (($final_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$inv.'.warehouse_location')) == 'Mumbai') selected @endif>Mumbai</option>
+                                    <option value="New York" @if (($final_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$inv.'.warehouse_location')) == 'New York') selected @endif>New York</option>
+                                    <option value="Los Angeles" @if (($final_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$inv.'.warehouse_location')) == 'Los Angeles') selected @endif>Los Angeles</option>
+                                    <option value="London" @if (($final_inventories[$inv]['warehouse_location'] ?? old('inventories.'.$inv.'.warehouse_location')) == 'London') selected @endif>London</option>
                                 </select>
-                                @error("inventories.$index.warehouse_location")
+                                @error("inventories.$inv.warehouse_location")
                                     <span class="text text-danger">{{ $message }}</span>
                                 @enderror
                             </td>
                             <td>
-                                <input type="time" name="inventories[{{ $index }}][last_restocked]" class="form-control" value="{{ $product_inventories[$inv]['last_restocked'] ?? old('inventories.'.$index.'.last_restocked') }}">
-                                @error("inventories.$index.last_restocked")
+                                <input type="time" name="inventories[{{ $inv }}][last_restocked]" class="form-control" value="{{ $final_inventories[$inv]['last_restocked'] ?? old('inventories.'.$inv.'.last_restocked') }}">
+                                @error("inventories.$inv.last_restocked")
                                     <span class="text text-danger">{{ $message }}</span>
                                 @enderror
                             </td>
@@ -211,7 +211,6 @@
                                 <button type="button" class="btn btn-danger removeRow">Remove</button>
                             </td>
                         </tr>
-                        @endforeach
                         @endforeach
                     </tbody>
                 </table>
@@ -221,10 +220,10 @@
                     <a class="btn btn-secondary" href="{{ route('products.index') }}">Back</a>
                 </div>
             </div>
-        </div>
+        </div>        
     </form>
     <script>
-        var rowIndex = {{ count(old('inventories', [[]])) }};
+        var rowIndex = {{ count(old('inventories',$final_inventories)) }};
         console.log(rowIndex);
         $('#addRow').click(function(){
             if(rowIndex >= 7){
@@ -339,26 +338,22 @@
             document.getElementById('images-' + productId).src = "{{ asset('storage') }}/" + images[imageIndex[productId]];
         }
 
-        $('#imageInput').on('change',function(){console.log('Jithinda');
+        $('#imageInput').on('change',function(){
             $('#previewArea').html('');
-            let files = this.files;console.log('123');
-            console.log(files.length,'files.length');
-                        // console.log(this.value);
-console.log(this.value,'this.value');
-            if(files.length  > 5){
+            let files = this.files;
+
+            if(files.length > 5){
                 alert('Maximum 5 files are allowed');
                 this.value = '';
-                                        // console.log(this.value,'k');
-
                 return;
             }
+
             for(let i=0; i<files.length; i++){
-                let reader = new FileReader();console.log('reader',reader);
-                reader.onload = function(e){console.log('inside',i);
+                let reader = new FileReader();
+                reader.onload = function(e){
                     $('#previewArea').append(`<img src="${e.target.result}" width="100" class="img-thumbnail">`);
                 }
-                console.log('out');
-                reader.readAsDataURL(files[i]);console.log('Jithinnnn',reader.readAsDataURL(files[i]));
+                reader.readAsDataURL(files[i]);
             }
         });
     </script>

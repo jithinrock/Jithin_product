@@ -31,7 +31,7 @@
                         <td>{{ $product->product_code }}</td>
                         <td>@if($product->images)
                                 <div class="text-center">
-                                    <img src="{{ asset('storage/' . $product->images[0]) }}" width = '200' height="100" id="{{'images-' .  $product->id }}">
+                                    <img src="{{ asset('storage/' . $product->images[0]) }}" width="200" height="100" id="{{'images-' .  $product->id }}">
                                     <div class="d-flex justify-content-between mt-1">
                                         <button class="btn btn-secondary btn-sm" onclick="prevImage({{ $product->id }})">Prev</button>
                                         <button class="btn btn-secondary btn-sm" onclick="nextImage({{ $product->id }})">Next</button>
@@ -52,16 +52,28 @@
                         <td>{{ $product->production_state }}</td>
                         <td>{{ $product->discount }}</td>
                         <td>{{ $product->tax }}</td>
-                        <td><a class="btn btn-secondary" href="{{ route('products.edit',$product->id) }}">Edit</a></td>
+                        <td>
+                            <a class="btn btn-secondary" href="{{ route('products.edit',$product->id) }}">Edit</a>
+                            <form method="POST" action="{{ route('products.destroy',$product->id) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                            <a href="{{ route('products.pdf',$product->id) }}" class="btn btn-success">Export Pdf</a>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="13" class="text-center">No Product Found</td>
+                        <td colspan="14" class="text-center">No Product Found</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+    <a class="btn btn-dark" href="{{ route('products.viewSoftDeleted') }}">View Trashed</a>
+     <!-- <form method="GET" action="{{ route('products.viewSoftDeleted') }}">
+        <button type="submit" class="btn btn-dark">View Trashed</button>
+     </form> -->
     <!-- {{ $products->links() }} -->
       <span class="d-flex justify-content-center">{{ $products->links() }}</span>
     <script>

@@ -35,7 +35,7 @@ class StoreProductRequest extends FormRequest
             'discount' => 'nullable|numeric',
             'tax' => 'required|numeric',
             'images' => $isUpdate ? 'nullable|array' : 'required|array',
-            'inventories' => ($isUpdate ? 'nullable' : 'required') . '|array|max:5',
+            'inventories' => ($isUpdate ? 'nullable' : 'required') . '|array|max:7',
             'inventories.*.size' => 'required|in:S,M,L,XL,XXL',
             'inventories.*.length' => 'required|numeric|min:1',
             'inventories.*.quantity' => 'required|integer|min:1',
